@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Data Visualization Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/date-fns@2.29.3/index.min.js"></script>
+</head>
+<body>
+    <div id="app" class="dashboard-layout">
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h2 class="sidebar-title">Dashboard</h2>
+                <button id="theme-toggle" class="btn btn--secondary btn--sm">
+                    <span id="theme-icon">🌙</span>
+                </button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul class="nav-list">
+                    <li class="nav-item">
+                        <button class="nav-link active" data-view="overview">
+                            📊 Overview
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-view="analytics">
+                            📈 Analytics  
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-view="upload">
+                            📤 Upload Data
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-view="export">
+                            💾 Export
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="dashboard-header">
+                <div class="header-content">
+                    <h1 class="header-title">Interactive Data Dashboard</h1>
+                    <div class="header-actions">
+                        <div id="realtime-indicator" class="realtime-indicator">
+                            <span class="indicator-dot"></span>
+                            <span class="indicator-text">Live Data</span>
+                            <span id="last-update" class="last-update"></span>
+                        </div>
+                        <button id="clear-filters" class="btn btn--outline btn--sm">Clear Filters</button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Filter Panel -->
+            <div id="filter-panel" class="filter-panel">
+                <div class="filter-group">
+                    <label class="form-label">Date Range</label>
+                    <div class="date-inputs">
+                        <input type="date" id="start-date" class="form-control">
+                        <input type="date" id="end-date" class="form-control">
+                    </div>
+                </div>
+                
+                <div class="filter-group">
+                    <label class="form-label">Category</label>
+                    <div id="category-filters" class="filter-checkboxes"></div>
+                </div>
+                
+                <div class="filter-group">
+                    <label class="form-label">Search</label>
+                    <input type="text" id="search-input" class="form-control" placeholder="Search data...">
+                </div>
+                
+                <div class="filter-group">
+                    <label class="form-label">Value Range</label>
+                    <div class="range-inputs">
+                        <input type="number" id="min-value" class="form-control" placeholder="Min">
+                        <input type="number" id="max-value" class="form-control" placeholder="Max">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Views -->
+            <div id="content-area" class="content-area">
+                
+                <!-- Overview View -->
+                <div id="overview-view" class="view active">
+                    <div class="dashboard-grid">
+                        <div class="chart-container">
+                            <div class="chart-header">
+                                <h3>Sales Trend Over Time</h3>
+                                <button class="export-chart btn btn--outline btn--sm" data-chart="line-chart">Export</button>
+                            </div>
+                            <div class="chart-wrapper" style="position: relative; height: 300px;">
+                                <canvas id="line-chart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-container">
+                            <div class="chart-header">
+                                <h3>Revenue by Quarter</h3>
+                                <button class="export-chart btn btn--outline btn--sm" data-chart="bar-chart">Export</button>
+                            </div>
+                            <div class="chart-wrapper" style="position: relative; height: 300px;">
+                                <canvas id="bar-chart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-container">
+                            <div class="chart-header">
+                                <h3>Product Distribution</h3>
+                                <button class="export-chart btn btn--outline btn--sm" data-chart="pie-chart">Export</button>
+                            </div>
+                            <div class="chart-wrapper" style="position: relative; height: 300px;">
+                                <canvas id="pie-chart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-container">
+                            <div class="chart-header">
+                                <h3>Active Users Over Time</h3>
+                                <button class="export-chart btn btn--outline btn--sm" data-chart="area-chart">Export</button>
+                            </div>
+                            <div class="chart-wrapper" style="position: relative; height: 300px;">
+                                <canvas id="area-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics View -->
+                <div id="analytics-view" class="view">
+                    <div class="analytics-grid">
+                        <div class="metric-card">
+                            <h3>Total Sales</h3>
+                            <div class="metric-value" id="total-sales">$0</div>
+                            <div class="metric-change" id="sales-change">+0%</div>
+                        </div>
+                        <div class="metric-card">
+                            <h3>Active Users</h3>
+                            <div class="metric-value" id="active-users">0</div>
+                            <div class="metric-change" id="users-change">+0%</div>
+                        </div>
+                        <div class="metric-card">
+                            <h3>Revenue</h3>
+                            <div class="metric-value" id="total-revenue">$0</div>
+                            <div class="metric-change" id="revenue-change">+0%</div>
+                        </div>
+                    </div>
+                    
+                    <div class="data-table-container">
+                        <h3>Detailed Data View</h3>
+                        <div id="data-table" class="data-table"></div>
+                    </div>
+                </div>
+
+                <!-- Upload View -->
+                <div id="upload-view" class="view">
+                    <div class="upload-container">
+                        <div id="dropzone" class="dropzone">
+                            <div class="dropzone-content">
+                                <div class="upload-icon">📁</div>
+                                <h3>Drop your files here</h3>
+                                <p>Supports CSV and JSON files</p>
+                                <button id="file-select" class="btn btn--primary">Select Files</button>
+                                <input type="file" id="file-input" accept=".csv,.json" multiple style="display: none;">
+                            </div>
+                        </div>
+                        
+                        <div id="upload-progress" class="upload-progress hidden">
+                            <div class="progress-bar">
+                                <div id="progress-fill" class="progress-fill"></div>
+                            </div>
+                            <span id="progress-text">Uploading...</span>
+                        </div>
+                        
+                        <div class="sample-data-section">
+                            <h3>Or try sample data:</h3>
+                            <div class="sample-data-buttons">
+                                <button class="btn btn--secondary" data-sample="sales">Sales Data</button>
+                                <button class="btn btn--secondary" data-sample="analytics">User Analytics</button>
+                                <button class="btn btn--secondary" data-sample="financial">Financial Data</button>
+                                <button class="btn btn--secondary" data-sample="products">Product Performance</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Export View -->
+                <div id="export-view" class="view">
+                    <div class="export-container">
+                        <h2>Export Options</h2>
+                        
+                        <div class="export-section">
+                            <h3>Data Export</h3>
+                            <div class="export-buttons">
+                                <button id="export-csv" class="btn btn--primary">Export as CSV</button>
+                                <button id="export-json" class="btn btn--primary">Export as JSON</button>
+                            </div>
+                        </div>
+                        
+                        <div class="export-section">
+                            <h3>Chart Export</h3>
+                            <div class="export-buttons">
+                                <button id="export-all-charts" class="btn btn--secondary">Export All Charts</button>
+                            </div>
+                        </div>
+                        
+                        <div class="export-section">
+                            <h3>Report Export</h3>
+                            <div class="export-buttons">
+                                <button id="export-pdf" class="btn btn--outline">Generate PDF Report</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for Export -->
+    <div id="export-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Export Complete</h3>
+                <button id="close-modal" class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="export-message">Your data has been exported successfully!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden">
+        <span id="toast-message"></span>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

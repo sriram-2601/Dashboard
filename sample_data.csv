@@ -1,0 +1,11 @@
+date,sales,region,product,category
+2024-01-15,15000,North,Software,Technology
+2024-01-16,18000,South,Hardware,Technology
+2024-01-17,12000,East,Services,Consulting
+2024-01-18,22000,West,Software,Technology
+2024-01-19,19000,North,Hardware,Technology
+2024-01-20,14000,South,Services,Consulting
+2024-01-21,25000,East,Software,Technology
+2024-01-22,21000,West,Hardware,Technology
+2024-01-23,16000,North,Services,Consulting
+2024-01-24,28000,South,Software,Technology
